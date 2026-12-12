@@ -1,0 +1,572 @@
+/*
+ * Computer-vision pipeline diagram.
+ * Wide (>= 760px container): left to right in one compact row.
+ * Narrow (< 760px container): top to bottom, pairs side by side.
+ * Tight (< 340px container): branches stack with parallel split/merge rails.
+ */
+.pipeline {
+  container-type: inline-size;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: "Fira Code", ui-monospace, monospace;
+}
+
+.pipeline-title {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.pipeline-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) 12px minmax(0, 3.65fr);
+  align-items: center;
+  padding: 20px 16px 14px;
+}
+
+/* Labelled hardware boundary enclosing prepare, branches and output. */
+.pipeline-device {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1.05fr) 12px minmax(0, 1.3fr) 18px minmax(0, 1.3fr);
+  align-items: center;
+  padding: 14px 16px 14px 0;
+  border: 1px solid var(--line);
+}
+
+.pipeline-device-label {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  transform: translateY(-50%);
+  padding: 0 8px;
+  background: var(--sunken);
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pipeline-box {
+  padding: 7px 10px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.pipeline-name {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.pipeline-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* Paired stages (two cameras, two parallel branches). */
+.pipeline-pair {
+  display: flex;
+  flex-direction: column;
+}
+
+.pipeline-item {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+/* Symmetric block margin keeps each box's midpoint at 50% of its item wrapper. */
+.pipeline-item > .pipeline-box {
+  flex: 1;
+  margin-block: 5px;
+}
+
+/* Orthogonal connector arms on paired stages (wide: horizontal). */
+.pipeline-arm {
+  position: relative;
+  flex: none;
+}
+
+.pipeline-arm-in {
+  width: 18px;
+}
+
+.pipeline-arm-out {
+  width: 12px;
+}
+
+.pipeline-item:first-child > .pipeline-arm-out::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: 0;
+  border-top: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+}
+
+.pipeline-item:last-child > .pipeline-arm-out::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(50% + 1px);
+  border-bottom: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+}
+
+.pipeline-item:first-child > .pipeline-arm-in::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 4px;
+  top: 50%;
+  bottom: 0;
+  border-top: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);
+}
+
+.pipeline-item:last-child > .pipeline-arm-in::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 4px;
+  top: 0;
+  height: calc(50% + 1px);
+  border-bottom: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);
+}
+
+.pipeline-arm-in.pipeline-arrow::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-4px);
+  width: 7px;
+  height: 9px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* Straight stems between stages (wide: horizontal). */
+.pipeline-stem {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 9px;
+}
+
+.pipeline-stem::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.pipeline-stem-entry::before {
+  left: -1px;
+}
+
+.pipeline-stem.pipeline-arrow::before {
+  right: 4px;
+}
+
+.pipeline-stem.pipeline-arrow::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 7px;
+  height: 9px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* Tight wide containers (760px-880px): keep horizontal layout without squeezing long words. */
+@container (max-width: 880px) {
+  .pipeline-diagram {
+    grid-template-columns: minmax(0, 0.72fr) 10px minmax(0, 3.78fr);
+    padding: 20px 10px 14px;
+  }
+
+  .pipeline-device {
+    grid-template-columns: 16px minmax(0, 1.15fr) 10px minmax(0, 1.38fr) 16px minmax(0, 1.25fr);
+    padding: 14px 10px 14px 0;
+  }
+
+  .pipeline-arm-in {
+    width: 16px;
+  }
+
+  .pipeline-arm-out {
+    width: 10px;
+  }
+
+  .pipeline-box {
+    padding: 7px 8px;
+  }
+}
+
+/* Narrow containers: top to bottom, cameras and branches side by side. */
+@container (max-width: 756px) {
+  .pipeline-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 12px;
+  }
+
+  .pipeline-device {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 12px 14px;
+  }
+
+  .pipeline-device-label {
+    left: 10px;
+  }
+
+  .pipeline-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-inline: -6px;
+  }
+
+  .pipeline-item {
+    flex-direction: column;
+  }
+
+  .pipeline-item > .pipeline-box {
+    margin-block: 0;
+    margin-inline: 6px;
+  }
+
+  .pipeline-arm-out {
+    width: auto;
+    height: 14px;
+  }
+
+  .pipeline-arm-in {
+    width: auto;
+    height: 20px;
+  }
+
+  .pipeline-item:first-child > .pipeline-arm-out::before {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    right: 0;
+    height: auto;
+    border: 0;
+    border-left: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+  }
+
+  .pipeline-item:last-child > .pipeline-arm-out::before {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: calc(50% - 1px);
+    height: auto;
+    border: 0;
+    border-right: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+  }
+
+  .pipeline-item:first-child > .pipeline-arm-in::before {
+    top: 0;
+    bottom: 4px;
+    left: 50%;
+    right: 0;
+    height: auto;
+    border: 0;
+    border-top: 1px solid var(--accent);
+    border-left: 1px solid var(--accent);
+  }
+
+  .pipeline-item:last-child > .pipeline-arm-in::before {
+    top: 0;
+    bottom: 4px;
+    left: 0;
+    right: calc(50% - 1px);
+    height: auto;
+    border: 0;
+    border-top: 1px solid var(--accent);
+    border-right: 1px solid var(--accent);
+  }
+
+  .pipeline-arm-in.pipeline-arrow::after {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-4px);
+    width: 9px;
+    height: 7px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .pipeline-stem {
+    width: 9px;
+    height: 14px;
+    margin-inline: auto;
+  }
+
+  .pipeline-stem.pipeline-arrow {
+    height: 20px;
+  }
+
+  .pipeline-stem-entry {
+    height: 26px;
+  }
+
+  .pipeline-stem::before {
+    left: 4px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    height: auto;
+  }
+
+  .pipeline-stem-entry::before {
+    left: 4px;
+    top: -1px;
+  }
+
+  .pipeline-stem.pipeline-arrow::before {
+    right: auto;
+    bottom: 4px;
+  }
+
+  .pipeline-stem.pipeline-arrow::after {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 9px;
+    height: 7px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+}
+
+/* Compact phone widths: tighten outer padding so side-by-side boxes keep room for long words. */
+@container (max-width: 420px) {
+  .pipeline-diagram {
+    padding: 14px 10px;
+  }
+
+  .pipeline-device {
+    padding: 0 8px 12px;
+  }
+
+  .pipeline-pair {
+    margin-inline: -4px;
+  }
+
+  .pipeline-item > .pipeline-box {
+    margin-inline: 4px;
+    padding: 8px 7px;
+  }
+}
+
+/* Very narrow containers: stack branches with parallel split/merge rails. */
+@container (max-width: 339px) {
+  .pipeline-diagram {
+    padding: 14px 8px;
+  }
+
+  .pipeline-device {
+    padding: 0 8px 12px;
+  }
+
+  .pipeline-device-label {
+    left: 8px;
+    padding: 0 6px;
+  }
+
+  .pipeline-inputs {
+    margin-inline: -4px;
+  }
+
+  .pipeline-inputs > .pipeline-item > .pipeline-box {
+    margin-inline: 4px;
+    padding: 8px 7px;
+  }
+
+  .pipeline-branches {
+    display: flex;
+    flex-direction: column;
+    margin-inline: 0;
+  }
+
+  .pipeline-branches > .pipeline-item {
+    flex-direction: row;
+  }
+
+  .pipeline-branches > .pipeline-item > .pipeline-box {
+    margin-inline: 0;
+    margin-block: 5px;
+    padding: 8px 10px;
+  }
+
+  .pipeline-branches .pipeline-arm-in {
+    width: 16px;
+    height: auto;
+  }
+
+  .pipeline-branches .pipeline-arm-out {
+    width: 16px;
+    height: auto;
+  }
+
+  .pipeline-branches > .pipeline-item:first-child > .pipeline-arm-in {
+    border-left: 1px solid var(--accent);
+  }
+
+  .pipeline-branches > .pipeline-item:first-child > .pipeline-arm-in::before {
+    top: 50%;
+    bottom: auto;
+    left: 0;
+    right: 4px;
+    height: 1px;
+    border: 0;
+    background: var(--accent);
+  }
+
+  .pipeline-branches > .pipeline-item:last-child > .pipeline-arm-in::before {
+    top: 0;
+    bottom: auto;
+    height: calc(50% + 1px);
+    left: 0;
+    right: 4px;
+    border: 0;
+    border-left: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+    background: none;
+  }
+
+  .pipeline-branches .pipeline-arm-in.pipeline-arrow::after {
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    right: 0;
+    transform: translateY(-4px);
+    width: 7px;
+    height: 9px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .pipeline-branches > .pipeline-item:first-child > .pipeline-arm-out::before {
+    top: 50%;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    border: 0;
+    border-top: 1px solid var(--accent);
+    border-right: 1px solid var(--accent);
+  }
+
+  .pipeline-branches > .pipeline-item:last-child > .pipeline-arm-out {
+    border-right: 1px solid var(--accent);
+  }
+
+  .pipeline-branches > .pipeline-item:last-child > .pipeline-arm-out::before {
+    top: 50%;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    height: 1px;
+    border: 0;
+    background: var(--accent);
+  }
+
+  .pipeline-stem-to-branches {
+    width: 100%;
+    height: 18px;
+    margin-inline: 0;
+  }
+
+  .pipeline-stem-to-branches::before {
+    left: 50%;
+    top: 0;
+    bottom: auto;
+    width: 1px;
+    height: 9px;
+  }
+
+  .pipeline-stem-to-branches::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: calc(50% + 1px);
+    top: 8px;
+    bottom: 0;
+    border-top: 1px solid var(--accent);
+    border-left: 1px solid var(--accent);
+  }
+
+  .pipeline-stem-to-output {
+    width: 100%;
+    height: 22px;
+    margin-inline: 0;
+  }
+
+  .pipeline-stem-to-output.pipeline-arrow::before {
+    left: 50%;
+    right: 0;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 9px;
+    border-right: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+    background: none;
+  }
+
+  .pipeline-stem-to-output.pipeline-arrow::after {
+    left: 50%;
+    right: auto;
+    top: 8px;
+    bottom: 0;
+    transform: translateX(-4px);
+    width: 9px;
+    height: 14px;
+    clip-path: polygon(4px 0, 5px 0, 5px 7px, 9px 7px, 4.5px 14px, 0 7px, 4px 7px);
+  }
+}
+
+@media print {
+  .pipeline {
+    display: block;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    --ground: #ffffff;
+    --sunken: #ffffff;
+    --text: #000000;
+    --muted: #333333;
+    --accent: #000000;
+    --line: #000000;
+  }
+}
