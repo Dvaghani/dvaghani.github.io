@@ -29,12 +29,12 @@ window.PORTFOLIO = {
       year: "2026",
       summary: "Meine Masterarbeit: ein Stereo-Kamerasystem, das die Entfernung zu jedem Objekt bestimmt und auf NVIDIA-Jetson-Boards läuft.",
       detail: [
-        "Das System habe ich aus zwei Logitech-Brio-Webcams aufgebaut und kalibriert. Im Vergleich mit einem Laser-Entfernungsmesser liegt der RMS-Fehler zwischen 0,75 und 6 m bei 2,3 bis 4,9 mm.",
-        "Nach dem Fine-Tuning erreicht RAFT-Stereo 1,80 % D1 auf KITTI und 3,74 % auf Middlebury. Dazu kommt ein YOLO11s-seg-Detektor, trainiert auf Drohnenaufnahmen mit 11 Baustellenklassen.",
-        "Verschieben sich die Kameras, erkennt das System die Abweichung und kalibriert sich ohne Schachbrett neu. Mit TensorRT läuft die gesamte Pipeline mit 8,97 FPS auf einem Jetson Orin NX.",
+        { title: "Hardware und Genauigkeit", text: "Das System habe ich aus zwei Logitech-Brio-Webcams aufgebaut und kalibriert. Im Vergleich mit einem Laser-Entfernungsmesser liegt der RMS-Fehler zwischen 0,75 und 6 m bei 2,3 bis 4,9 mm." },
+        { title: "Modelle", text: "Nach dem Fine-Tuning erreicht RAFT-Stereo 1,80 % D1 auf KITTI und 3,74 % auf Middlebury. Dazu kommt ein YOLO11s-seg-Detektor, trainiert auf Drohnenaufnahmen mit 11 Baustellenklassen." },
+        { title: "Kalibrierung und Geschwindigkeit", text: "Verschieben sich die Kameras, erkennt das System die Abweichung und kalibriert sich ohne Schachbrett neu. Mit TensorRT läuft die gesamte Pipeline mit 8,97 FPS auf einem Jetson Orin NX." },
       ],
       stack: ["PyTorch", "TensorRT", "OpenCV", "RAFT-Stereo", "YOLO", "Jetson"],
-      links: [{ label: "code", href: "https://github.com/Dvaghani/stereo-depth" }],
+      links: [{ label: "Code", href: "https://github.com/Dvaghani/stereo-depth" }],
       preview: {
         src: "media/rig-sweep.mp4",
         crop: true,
@@ -86,14 +86,14 @@ window.PORTFOLIO = {
       year: "2026",
       summary: "Deutsch lernen im Gespräch mit einem Tutor, der zuhört, korrigiert und sich Ihre Fehler merkt.",
       detail: [
-        "Ablauf und Bewertung der Lektion steuert der Code. Das Sprachmodell übernimmt nur das Gespräch und bleibt dabei beim bisher behandelten Wortschatz.",
-        "Ein Phonemmodell prüft, was Sie tatsächlich gesagt haben. Ist es unsicher, fragt der Tutor „Meinten Sie …?“, statt die Antwort als falsch zu werten.",
-        "Läuft als öffentliche Beta auf GCP und Vercel.",
+        { title: "Lektion und Bewertung", text: "Ablauf und Bewertung der Lektion steuert der Code. Das Sprachmodell übernimmt nur das Gespräch und bleibt dabei beim bisher behandelten Wortschatz." },
+        { title: "Aussprache", text: "Ein Phonemmodell prüft, was Sie tatsächlich gesagt haben. Ist es unsicher, fragt der Tutor „Meinten Sie …?“, statt die Antwort als falsch zu werten." },
+        { title: "Betrieb", text: "Läuft als öffentliche Beta auf GCP und Vercel." },
       ],
       stack: ["FastAPI", "React", "wav2vec2", "ONNX", "GCP"],
       links: [
-        { label: "live", href: "https://deutsch-sprechen-ai.vercel.app" },
-        { label: "code", href: "https://github.com/Dvaghani/deutsch-sprechen-ai" },
+        { label: "Live demo", href: "https://deutsch-sprechen-ai.vercel.app" },
+        { label: "Code", href: "https://github.com/Dvaghani/deutsch-sprechen-ai" },
       ],
       preview: {
         src: "media/german-tutor-preview.mp4",
@@ -120,11 +120,11 @@ window.PORTFOLIO = {
       year: "2026",
       summary: "Fragen zu AUTOSAR-Spezifikationen stellen und Antworten mit genauer Seitenangabe erhalten.",
       detail: [
-        "Läuft vollständig lokal mit Qwen 2.5 7B. Nutzbar als MCP-Server für Claude und als LangGraph-Agent, der auch HiL-Testlogs liest.",
-        "Durch Stichwort- und Vektorsuche mit Reranking stieg hit@5 im Retrieval bei meinen Evaluationsfragen von 52 % auf 100 %.",
+        { title: "Komplett lokal", text: "Läuft vollständig lokal mit Qwen 2.5 7B. Nutzbar als MCP-Server für Claude und als LangGraph-Agent, der auch HiL-Testlogs liest." },
+        { title: "Die richtige Seite finden", text: "Durch Stichwort- und Vektorsuche mit Reranking stieg hit@5 im Retrieval bei meinen Evaluationsfragen von 52 % auf 100 %." },
       ],
       stack: ["LangGraph", "MCP", "Qdrant", "Ollama", "Docker"],
-      links: [{ label: "code", href: "https://github.com/Dvaghani/autospec-assistant" }],
+      links: [{ label: "Code", href: "https://github.com/Dvaghani/autospec-assistant" }],
       preview: {
         src: "media/autospec-preview.mp4",
         poster: "media/autospec.jpg",
@@ -149,14 +149,14 @@ window.PORTFOLIO = {
       year: "2026",
       summary: "Ein Polars-Plugin in Rust, das rohe CAN-Frames in physikalische Signalwerte umwandelt.",
       detail: [
-        "Dekodiert rund 2,9 Millionen Frames pro Sekunde, 49-mal schneller als eine cantools-Schleife pro Frame.",
-        "Open Source, mit fertigen Wheels für Linux, macOS und Windows. Gegen cantools getestet.",
+        { title: "Geschwindigkeit", text: "Dekodiert rund 2,9 Millionen Frames pro Sekunde, 49-mal schneller als eine cantools-Schleife pro Frame." },
+        { title: "Open Source", text: "Open Source, mit fertigen Wheels für Linux, macOS und Windows. Gegen cantools getestet." },
       ],
       stack: ["Rust", "PyO3", "Polars", "Python"],
       demo: "can",
       links: [
-        { label: "pypi", href: "https://pypi.org/project/polars-can/" },
-        { label: "code", href: "https://github.com/Dvaghani/polars-can" },
+        { label: "PyPI", href: "https://pypi.org/project/polars-can/" },
+        { label: "Code", href: "https://github.com/Dvaghani/polars-can" },
       ],
     },
   ],
@@ -165,7 +165,7 @@ window.PORTFOLIO = {
     {
       from: "07/2023",
       to: "09/2026",
-      role: "Werkstudent, Softwareentwicklung",
+      role: "Software Developer",
       org: "IAV GmbH",
       summary: "Stollberg (Chemnitz), Deutschland",
       groups: [

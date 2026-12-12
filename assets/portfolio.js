@@ -157,6 +157,11 @@
     return value;
   }
 
+  function parseDetail(value, path) {
+    const entry = object(value, path);
+    return { title: text(entry.title, `${path}.title`), text: text(entry.text, `${path}.text`) };
+  }
+
   function parseProject(value, path) {
     const project = object(value, path);
     return {
@@ -166,7 +171,7 @@
       result: project.result ? parseResult(project.result, `${path}.result`) : null,
       year: optionalText(project.year, `${path}.year`),
       summary: text(project.summary, `${path}.summary`),
-      detail: list(project.detail, `${path}.detail`, text),
+      detail: list(project.detail, `${path}.detail`, parseDetail),
       stack: list(project.stack, `${path}.stack`, text),
       demo: project.demo ? parseDemo(project.demo, `${path}.demo`) : "",
       video: project.video ? parseVideo(project.video, `${path}.video`) : null,

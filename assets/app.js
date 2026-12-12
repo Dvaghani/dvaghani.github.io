@@ -106,7 +106,18 @@
   function film(project) {
     const video = fullVideo(project.video);
     const watch = watchButton(project, () => video.play());
-    video.addEventListener("play", () => watch.remove());
+    // Until the film runs, the browser's controls would only cover the picture.
+    video.controls = false;
+    video.addEventListener("click", () => video.play(), { once: true });
+    video.addEventListener(
+      "play",
+      () => {
+        video.controls = true;
+        if (document.activeElement === watch) video.focus();
+        watch.remove();
+      },
+      { once: true },
+    );
     return h("figure", { class: "film" }, h("div", { class: "screen" }, video, watch), caption(project.video));
   }
 
@@ -256,31 +267,39 @@
     return h("section", { id: "projects" }, title("h2", words.projects, { class: "section-title" }), content.projects.map(panel));
   }
 
+  /** A part of a page: its name on the left, the content on the right. */
+  function block(tag, label, ...body) {
+    return h("div", { class: "block" }, h(tag, { class: "block-title" }, label), h("div", null, body));
+  }
+
   function project(content) {
     const index = content.projects.findIndex((entry) => entry.slug === fileName);
     if (index === -1) throw new Error(`No project has the slug "${fileName}".`);
     const entry = content.projects[index];
-    const next = content.projects[(index + 1) % content.projects.length];
-    const photo = entry.photo && h("figure", null, h("img", { src: entry.photo.src, width: entry.photo.width, height: entry.photo.height, alt: entry.photo.alt, loading: "lazy" }), h("figcaption", null, entry.photo.caption));
-    const clip = entry.clip && h("figure", null, loopingVideo(entry.clip, entry.clip.caption), caption(entry.clip));
-    const demo = entry.demo && h("figure", { class: "film demo" }, window.CanDemo.create(), h("figcaption", null, words.canCaption));
+    const neighbour = (step) => content.projects[(index + step + content.projects.length) % content.projects.length];
+    const { photo } = entry;
+    const turn = (label, other, kind) => h("a", { class: kind, href: pageUrl(other.slug) }, h("span", null, label), h("strong", null, other.short));
     return [
       h(
         "div",
-        { class: "project-head" },
-        h("h1", { style: `view-transition-name: title-${entry.slug}` }, entry.short),
-        h("div", null, h("p", { class: "lead" }, entry.summary), entry.links.length > 0 && h("div", { class: "buttons" }, entry.links.map((item) => button(item.href, item.label, { "aria-label": `${entry.short}: ${item.label}` })))),
+        { class: "panel project-top" },
+        h(
+          "div",
+          { class: "panel-text" },
+          h("a", { class: "back", href: sectionUrl("projects") }, words.allProjects),
+          h("h1", { style: `view-transition-name: title-${entry.slug}` }, entry.short),
+          h("p", { class: "lead" }, entry.summary),
+          entry.result && h("p", { class: "result" }, h("strong", null, entry.result.value), " ", entry.result.label),
+          entry.stack.length > 0 && h("p", null, entry.stack.join(", ")),
+          entry.links.length > 0 && h("div", { class: "buttons" }, entry.links.map((item) => button(item.href, item.label, { "aria-label": `${entry.short}: ${item.label}` }))),
+        ),
+        h("div", { style: `view-transition-name: media-${entry.slug}` }, entry.video ? film(entry) : entry.demo && h("figure", null, h("div", { class: "panel-media demo" }, window.CanDemo.create()), h("figcaption", null, words.canCaption))),
       ),
-      h("div", { class: "project-media", style: `view-transition-name: media-${entry.slug}` }, entry.video ? film(entry) : demo),
-      h(
-        "div",
-        { class: "project-text" },
-        entry.result && h("p", { class: "result" }, h("strong", null, entry.result.value), " ", entry.result.label),
-        h("div", { class: "detail" }, entry.detail.map((line) => h("p", null, line)), entry.stack.length > 0 && h("p", { class: "stack" }, entry.stack.join(", "))),
-      ),
-      clip && h("div", { class: "wide-figure" }, clip),
-      (entry.pipeline || photo) && h("div", { class: "project-build" }, photo, entry.pipeline && startWhenSeen(window.Pipeline.draw(entry.pipeline))),
-      h("a", { class: "next", href: pageUrl(next.slug) }, h("span", null, words.nextProject), h("strong", null, next.short, " ", arrow())),
+      entry.detail.length > 0 && block("h2", words.details, h("div", { class: "detail" }, entry.detail.map((part) => h("div", null, h("h3", null, part.title), h("p", null, part.text))))),
+      entry.clip && block("h2", words.fieldTest, h("figure", null, loopingVideo(entry.clip, entry.clip.caption), caption(entry.clip))),
+      entry.pipeline && block("h2", words.pipeline, startWhenSeen(window.Pipeline.draw(entry.pipeline))),
+      photo && block("h2", words.rig, h("figure", { class: "photo" }, h("img", { src: photo.src, width: photo.width, height: photo.height, alt: photo.alt, loading: "lazy" }), h("figcaption", null, photo.caption))),
+      h("nav", { class: "turn", "aria-label": words.projects }, turn(words.previousProject, neighbour(-1), "previous"), turn(words.nextProject, neighbour(1), "next")),
     ];
   }
 
@@ -329,15 +348,14 @@
   }
 
   function experience(content) {
-    const block = (label, entries, kind) =>
-      entries.length > 0 && h("div", { class: "block" }, h("h3", null, label), h("ol", null, entries.map((entry, index) => station(entry, kind, index))));
+    const stations = (label, entries, kind) => entries.length > 0 && block("h3", label, h("ol", null, entries.map((entry, index) => station(entry, kind, index))));
     return h(
       "section",
       { id: "experience" },
       title("h2", words.experience, { class: "section-title" }),
       timeline(content),
-      block(words.work, content.experience, "work"),
-      block(words.education, content.education, "education"),
+      stations(words.work, content.experience, "work"),
+      stations(words.education, content.education, "education"),
     );
   }
 
